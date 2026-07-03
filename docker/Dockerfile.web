@@ -1,0 +1,34 @@
+FROM node:22-alpine AS deps
+WORKDIR /app
+COPY eop-web/package.json eop-web/package-lock.json ./
+RUN npm ci
+
+FROM node:22-alpine AS builder
+WORKDIR /app
+COPY --from=deps /app/node_modules ./node_modules
+COPY eop-web/ .
+ARG NEXT_PUBLIC_API_URL=http://host.docker.internal:5080
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+ENV NEXT_TELEMETRY_DISABLED=1
+RUN npm run build
+
+FROM node:22-alpine AS runner
+WORKDIR /app
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV PORT=3000
+ENV HOSTNAME=0.0.0.0
+
+RUN apk add --no-cache curl
+
+COPY --from=builder /app/public ./public
+COPY --from=builder /app/.next/standalone ./
+COPY --from=builder /app/.next/static ./.next/static
+
+EXPOSE 3000
+
+HEALTHCHECK --interval=10s --timeout=5s --start-period=40s --retries=10 \
+  CMD curl -fsS http://127.0.0.1:3000/login || exit 1
+
+WORKDIR /app
+CMD ["node", "server.js"]

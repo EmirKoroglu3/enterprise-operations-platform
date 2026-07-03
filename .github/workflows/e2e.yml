@@ -1,0 +1,78 @@
+name: E2E
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Prepare environment
+        run: cp .env.example .env
+
+      - name: Start platform stack
+        run: |
+          docker compose -f docker-compose.e2e.yml up -d postgres redis api web
+          echo "Waiting for API..."
+          for i in {1..60}; do
+            if curl -fsS http://localhost:5080/health > /dev/null; then
+              echo "API healthy"
+              break
+            fi
+            sleep 5
+          done
+          curl -fsS http://localhost:5080/health
+          echo "Waiting for Web..."
+          for i in {1..60}; do
+            if curl -fsS http://localhost:3000/login > /dev/null; then
+              echo "Web healthy"
+              break
+            fi
+            sleep 5
+          done
+          curl -fsS http://localhost:3000/login > /dev/null
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+
+      - name: Install Playwright
+        working-directory: e2e
+        run: |
+          npm ci
+          npx playwright install chromium --with-deps
+
+      - name: Run E2E tests
+        working-directory: e2e
+        env:
+          CI: true
+          E2E_SKIP_WEB_SERVER: "true"
+          E2E_BASE_URL: http://localhost:3000
+          E2E_API_URL: http://localhost:5080
+        run: npm test
+
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            e2e/playwright-report/
+            e2e/test-results/
+            e2e/coverage/
+
+      - name: Stop stack
+        if: always()
+        run: docker compose -f docker-compose.e2e.yml down -v

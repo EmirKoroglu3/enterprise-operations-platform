@@ -1,0 +1,55 @@
+# Build
+bin/
+obj/
+out/
+publish/
+
+# IDE
+.vs/
+.idea/
+.cursor/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Logs
+logs/
+**/logs/
+*.log
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+!**/.env.example
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Node / frontend
+node_modules/
+.next/
+dist/
+build/
+*.tsbuildinfo
+
+# Test & coverage
+TestResults/
+coverage/
+playwright-report/
+test-results/
+blob-report/
+
+# Runtime data
+storage/
+
+# Docker local volumes
+docker/data/
+
+# Playwright / E2E artifacts (also covered at repo root)
+e2e/playwright-report/
+e2e/test-results/
+e2e/coverage/

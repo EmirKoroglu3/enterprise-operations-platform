@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/your-org/eop/blob/main/SECURITY.md
+    about: Report security issues privately — do not use public issues.
+  - name: Documentation
+    url: https://github.com/your-org/eop/tree/main/docs
+    about: Browse architecture and module documentation.

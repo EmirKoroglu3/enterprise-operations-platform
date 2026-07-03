@@ -1,0 +1,196 @@
+services:
+
+  postgres:
+
+    image: postgres:16-alpine
+
+    container_name: eop-postgres
+
+    restart: unless-stopped
+
+    environment:
+
+      POSTGRES_DB: eop
+
+      POSTGRES_USER: eop
+
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-eop_dev_password}
+
+    ports:
+
+      - "${POSTGRES_PORT:-5433}:5432"
+
+    volumes:
+
+      - postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+
+      test: ["CMD-SHELL", "pg_isready -U eop -d eop"]
+
+      interval: 5s
+
+      timeout: 5s
+
+      retries: 10
+
+      start_period: 10s
+
+
+
+  redis:
+
+    image: redis:7-alpine
+
+    container_name: eop-redis
+
+    restart: unless-stopped
+
+    ports:
+
+      - "${REDIS_PORT:-6379}:6379"
+
+    volumes:
+
+      - redis_data:/data
+
+    healthcheck:
+
+      test: ["CMD", "redis-cli", "ping"]
+
+      interval: 5s
+
+      timeout: 5s
+
+      retries: 10
+
+
+
+  api:
+
+    build:
+
+      context: .
+
+      dockerfile: docker/Dockerfile
+
+    container_name: eop-api
+
+    restart: unless-stopped
+
+    env_file:
+
+      - .env
+
+    depends_on:
+
+      postgres:
+
+        condition: service_healthy
+
+      redis:
+
+        condition: service_healthy
+
+    environment:
+
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+
+      ASPNETCORE_URLS: http://+:8080
+
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=eop;Username=eop;Password=${POSTGRES_PASSWORD:-eop_dev_password}
+
+      ConnectionStrings__Redis: redis:6379
+
+      Cors__AllowedOrigins__0: ${CORS_ORIGIN:-http://localhost:3000}
+
+      Database__AutoMigrate: ${Database__AutoMigrate:-true}
+
+      Database__AutoSeed: ${Database__AutoSeed:-true}
+
+      Jwt__Issuer: ${Jwt__Issuer:-EOP}
+
+      Jwt__Audience: ${Jwt__Audience:-EOP}
+
+      Jwt__SecretKey: ${Jwt__SecretKey:?JWT secret is required}
+
+      Jwt__AccessTokenMinutes: ${Jwt__AccessTokenMinutes:-60}
+
+      Jwt__RefreshTokenDays: ${Jwt__RefreshTokenDays:-7}
+
+      Microsoft365__TokenEncryptionKey: ${Microsoft365__TokenEncryptionKey:?Microsoft encryption key is required}
+
+      SignalR__UseRedisBackplane: "true"
+
+    ports:
+
+      - "${API_PORT:-5080}:8080"
+
+    healthcheck:
+
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/health || exit 1"]
+
+      interval: 15s
+
+      timeout: 5s
+
+      retries: 5
+
+      start_period: 30s
+
+    volumes:
+
+      - api_storage:/app/storage
+
+      - api_logs:/app/logs
+
+
+
+  pgadmin:
+
+    image: dpage/pgadmin4:8
+
+    container_name: eop-pgadmin
+
+    restart: unless-stopped
+
+    profiles:
+
+      - tools
+
+    depends_on:
+
+      postgres:
+
+        condition: service_healthy
+
+    environment:
+
+      PGADMIN_DEFAULT_EMAIL: admin@eop.local
+
+      PGADMIN_DEFAULT_PASSWORD: admin
+
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+
+    ports:
+
+      - "${PGADMIN_PORT:-5050}:80"
+
+    volumes:
+
+      - pgadmin_data:/var/lib/pgadmin
+
+
+
+volumes:
+
+  postgres_data:
+
+  redis_data:
+
+  pgadmin_data:
+
+  api_storage:
+
+  api_logs:
+

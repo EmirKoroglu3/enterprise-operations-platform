@@ -1,0 +1,46 @@
+name: Feature request
+description: Suggest an idea or enhancement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Feature requests are welcome. Please check existing issues first.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or opportunity
+      description: What problem does this solve? Who benefits?
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+
+  - type: dropdown
+    id: module
+    attributes:
+      label: Module
+      options:
+        - Meetings
+        - Decisions
+        - Tasks
+        - Documents
+        - Workflows
+        - Notifications
+        - Analytics
+        - Microsoft 365
+        - Administration
+        - Platform / Infrastructure
+        - Other

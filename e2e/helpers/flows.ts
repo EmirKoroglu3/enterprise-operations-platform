@@ -1,0 +1,32 @@
+/** Canonical E2E flow catalog — used by coverage reporter. */
+export const E2E_FLOWS = [
+  "Login / Logout",
+  "Refresh Token",
+  "Tenant Switching",
+  "User CRUD",
+  "Role CRUD",
+  "Permission Assignment",
+  "Meeting Lifecycle",
+  "Agenda",
+  "Minutes",
+  "Decision Lifecycle",
+  "Task Lifecycle",
+  "Workflow Execution",
+  "Document Upload / Download",
+  "Notifications",
+  "Search",
+  "Analytics Dashboard",
+  "Background Jobs",
+  "Administration",
+  "Permission Enforcement",
+  "Unauthorized Access",
+  "Responsive Viewports",
+  "Dark/Light Theme",
+  "File Upload",
+  "Validation Errors",
+  "Empty States",
+  "Error States",
+  "Success Flows",
+] as const;
+
+export type E2EFlow = (typeof E2E_FLOWS)[number];
