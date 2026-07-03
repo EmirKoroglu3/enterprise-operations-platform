@@ -112,7 +112,7 @@ EOP follows **Clean Architecture** with clear boundaries:
 |--------|---------|
 | Dashboard | ![Executive dashboard](docs/assets/screenshots/dashboard-executive.png) |
 | Meetings | ![Meetings list](docs/assets/screenshots/meetings-list.png) |
-| Workflow designer | ![Workflow designer](docs/assets/screenshots/workflow-designer.png) |
+| Workflow library | ![Workflow library](docs/assets/screenshots/workflow-designer.png) |
 | Admin users | ![Admin users](docs/assets/screenshots/admin-users.png) |
 
 ---
